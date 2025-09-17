@@ -1,0 +1,153 @@
+# Desain Aplikasi Toko Online Sederhana
+
+## 1. Teknologi yang Digunakan
+- **Bahasa Pemrograman:** PHP
+- **Database:** MySQL
+- **Frontend Framework:** Bootstrap 5
+- **Web Server:** Apache (via XAMPP)
+
+## 2. Struktur Database
+- **Nama Database:** `tokoonline`
+
+### Tabel-tabel:
+
+**a. `users`** - Untuk menyimpan data pengguna/pelanggan.
+   - `id` (INT, Primary Key, AUTO_INCREMENT)
+   - `username` (VARCHAR, UNIQUE)
+   - `nama_lengkap` (VARCHAR)
+   - `email` (VARCHAR, UNIQUE)
+   - `password` (VARCHAR) - *Disarankan untuk di-hash*
+   - `alamat` (TEXT)
+   - `no_telepon` (VARCHAR)
+   - `created_at` (TIMESTAMP, default CURRENT_TIMESTAMP)
+
+**b. `admins`** - Untuk menyimpan data admin.
+   - `id` (INT, Primary Key, AUTO_INCREMENT)
+   - `username` (VARCHAR, UNIQUE)
+   - `password` (VARCHAR) - *Disarankan untuk di-hash*
+
+**c. `produk`** - Untuk menyimpan data produk yang dijual.
+   - `id` (INT, Primary Key, AUTO_INCREMENT)
+   - `nama_produk` (VARCHAR)
+   - `deskripsi` (TEXT)
+   - `harga` (DECIMAL)
+   - `stok` (INT)
+   - `gambar` (VARCHAR) - *Akan berisi nama file gambar, cth: 'klepon1.jpeg'*
+
+**d. `keranjang` (Cart)** - Menyimpan item yang ditambahkan pengguna sebelum checkout.
+   - `id` (INT, Primary Key, AUTO_INCREMENT)
+   - `user_id` (INT, Foreign Key ke `users.id`)
+   - `produk_id` (INT, Foreign Key ke `produk.id`)
+   - `jumlah` (INT)
+
+**e. `pesanan` (Orders)** - Menyimpan data pesanan setelah checkout.
+   - `id` (INT, Primary Key, AUTO_INCREMENT)
+   - `user_id` (INT, Foreign Key ke `users.id`)
+   - `total_harga` (DECIMAL)
+   - `alamat_pengiriman` (TEXT)
+   - `status_pesanan` (VARCHAR, cth: 'Menunggu Pembayaran', 'Diproses', 'Dikirim', 'Selesai')
+   - `tanggal_pesanan` (TIMESTAMP, default CURRENT_TIMESTAMP)
+
+**f. `detail_pesanan` (Order Details)** - Menyimpan detail produk untuk setiap pesanan.
+   - `id` (INT, Primary Key, AUTO_INCREMENT)
+   - `pesanan_id` (INT, Foreign Key ke `pesanan.id`)
+   - `produk_id` (INT, Foreign Key ke `produk.id`)
+   - `jumlah` (INT)
+   - `harga_saat_pesan` (DECIMAL)
+
+## 3. Struktur File dan Folder
+```
+C:\xampp\htdocs\tokoonline\
+│
+├─── admin\                 # Folder untuk halaman admin
+│    ├── index.php          # Dashboard admin
+│    ├── login.php          # Form login admin
+│    ├── kelola_produk.php  # CRUD (Create, Read, Update, Delete) produk
+│    ├── kelola_pesanan.php # Melihat dan mengelola pesanan masuk
+│    └── logout.php
+│
+├─── asset\
+│    ├─── css\              # Untuk file CSS kustom
+│    │    └── style.css
+│    ├─── img\              # Folder untuk gambar produk
+│    │    ├── klepon1.jpeg
+│    │    ├── gambar kue lapis.jpeg
+│    │    ├── gambar naga sari.jpeg
+│    │    ├── gambar onde onde.jpeg
+│    │    └── gambar putu ayu.jpeg
+│    └─── js\               # Untuk file JavaScript kustom
+│         └── script.js
+│
+├─── includes\              # File-file yang akan di-include berulang kali
+│    ├── header.php         # Bagian atas halaman (termasuk koneksi Bootstrap)
+│    ├── footer.php         # Bagian bawah halaman
+│    ├── koneksi.php        # Script koneksi ke database MySQL
+│    └── fungsi.php         # Fungsi-fungsi PHP yang sering digunakan
+│
+├── index.php               # Halaman utama (menampilkan semua produk)
+├── produk_detail.php       # Halaman untuk melihat detail satu produk
+├── keranjang.php           # Halaman keranjang belanja
+├── checkout.php            # Halaman proses checkout
+├── register.php            # Form pendaftaran pengguna baru
+├── login.php               # Form login pengguna
+├── logout.php              # Proses logout pengguna
+└── desain.txt              # File desain ini
+```
+
+## 4. Alur Pengguna dan Deskripsi Halaman
+
+### Alur Pembelian:
+1.  **Pilih Barang:** Pengguna membuka `index.php`, melihat daftar produk, dan mengklik tombol "Tambah ke Keranjang".
+2.  **Masuk Keranjang:** Barang masuk ke `keranjang.php`. Pengguna bisa melihat isi keranjang dengan mengklik ikon keranjang di `header.php`.
+3.  **Cek Keranjang:** Di `keranjang.php`, pengguna bisa mengubah jumlah barang atau menghapus barang, lalu klik "Checkout".
+4.  **Wajib Mendaftar/Login:** Jika pengguna belum login saat menekan "Checkout", sistem akan mengarahkannya ke `login.php`. Jika belum punya akun, ada link menuju `register.php`.
+5.  **Checkout:** Setelah login, pengguna diarahkan ke `checkout.php` untuk menyelesaikan pesanan (konfirmasi alamat dan total bayar).
+6.  **Selesai:** Pesanan masuk ke database dan ditampilkan di halaman admin.
+
+### Deskripsi Halaman Pengguna:
+
+- **`index.php` (Halaman Depan):**
+  - Menampilkan galeri produk dalam bentuk kartu (Bootstrap Card).
+  - Setiap kartu berisi gambar, nama produk, harga, dan tombol "Tambah ke Keranjang".
+  - Menggunakan `header.php` dan `footer.php`.
+
+- **`keranjang.php`:**
+  - Menampilkan daftar produk yang ada di keranjang dalam bentuk tabel.
+  - Ada kolom untuk nama produk, jumlah (bisa diubah), harga per item, dan subtotal.
+  - Tombol untuk "Update Keranjang" dan "Hapus Item".
+  - Menampilkan total keseluruhan harga.
+  - Tombol "Lanjutkan ke Checkout".
+
+- **`register.php`:**
+  - Form pendaftaran dengan field: Nama Lengkap, Email, Password, Konfirmasi Password, Alamat, No. Telepon.
+  - Validasi input (contoh: email harus valid, password harus sama).
+
+- **`login.php`:**
+  - Form login dengan field: Email dan Password.
+  - Link ke halaman `register.php` jika belum punya akun.
+
+- **`checkout.php`:**
+  - Hanya bisa diakses jika pengguna sudah login.
+  - Menampilkan ringkasan pesanan dan total yang harus dibayar.
+  - Menampilkan alamat pengiriman (diambil dari data user, tapi bisa diubah).
+  - Tombol "Buat Pesanan".
+
+### Deskripsi Halaman Admin:
+
+- **`admin/login.php`:**
+  - Halaman login khusus untuk admin. Terpisah dari login user.
+
+- **`admin/index.php` (Dashboard):**
+  - Halaman utama setelah admin login.
+  - Menampilkan ringkasan statistik (misal: jumlah pesanan baru, jumlah produk, dll).
+  - Menu navigasi ke halaman kelola produk dan kelola pesanan.
+
+- **`admin/kelola_produk.php`:**
+  - Menampilkan semua produk dalam tabel.
+  - Tombol untuk "Tambah Produk Baru", "Edit", dan "Hapus" untuk setiap produk.
+  - Form untuk menambah/mengedit produk akan mencakup input nama, deskripsi, harga, stok, dan upload gambar.
+
+- **`admin/kelola_pesanan.php`:**
+  - Menampilkan daftar pesanan yang masuk dari pengguna.
+  - Admin bisa melihat detail setiap pesanan (siapa pemesannya, apa saja barangnya).
+  - Admin bisa mengubah status pesanan (misal dari 'Menunggu Pembayaran' menjadi 'Diproses').
